@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剧集 - 语林守护者</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <span>🦊</span>
+      <span>语林守护者</span>
+    </a>
+    <div class="navbar-tabs">
+      <a href="episodes.html" class="nav-tab active" data-page="episodes">剧集</a>
+      <a href="world.html" class="nav-tab" data-page="world">世界</a>
+      <a href="characters.html" class="nav-tab" data-page="characters">角色</a>
+      <a href="achievements.html" class="nav-tab" data-page="achievements">成就</a>
+    </div>
+    <div id="authContainer" class="navbar-auth"></div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="main-content" style="padding: 24px; max-width: 900px; margin: 0 auto;">
+    <div class="page-title">
+      <h1>剧集</h1>
+      <p>第1季 · 颜色数字岛</p>
+    </div>
+    
+    <div id="episodesContainer"></div>
+  </main>
+
+  <!-- 登录/注册弹窗 -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal">
+      <button class="modal-close" onclick="hideLoginModal()">×</button>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login" onclick="switchModalTab('login')">登录</button>
+        <button class="modal-tab" data-tab="register" onclick="switchModalTab('register')">注册</button>
+      </div>
+      
+      <!-- 登录表单 -->
+      <div id="loginForm" class="modal-content">
+        <div class="form-group">
+          <label class="form-label">手机号</label>
+          <input type="tel" id="loginPhone" class="form-input" placeholder="请输入手机号">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="请输入密码">
+        </div>
+        <p class="form-error" style="display: none;"></p>
+        <button class="submit-btn" onclick="handleLogin()">登录</button>
+        <p class="form-footer" onclick="switchModalTab('register')">还没有账号？立即注册 →</p>
+      </div>
+      
+      <!-- 注册表单 -->
+      <div id="registerForm" class="modal-content" style="display: none;">
+        <div class="form-notice">
+          我们仅收集您的手机号用于账号注册和进度保存，不会用于其他用途。
+        </div>
+        <div class="form-checkbox">
+          <input type="checkbox" id="agreeCheckbox" onchange="handleAgreeCheckbox(this.checked)">
+          <label for="agreeCheckbox">我已阅读并同意上述信息收集说明</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">手机号</label>
+          <input type="tel" id="registerPhone" class="form-input" placeholder="请输入手机号" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" id="registerPassword" class="form-input" placeholder="请输入密码（至少6位）" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">确认密码</label>
+          <input type="password" id="registerConfirmPassword" class="form-input" placeholder="请再次输入密码" disabled>
+        </div>
+        <p class="form-error" style="display: none;"></p>
+        <button id="registerSubmit" class="submit-btn" onclick="handleRegister()" disabled>注册</button>
+        <p class="form-footer" onclick="switchModalTab('login')">已有账号？立即登录 →</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // 渲染剧集列表
+    function renderEpisodes() {
+      const container = document.getElementById('episodesContainer');
+      if (!container || !window.YULIN_DATA) return;
+      
+      const episodes = window.YULIN_DATA.episodes;
+      episodes.forEach(episode => {
+        renderEpisodeCard(episode, container);
+      });
+    }
+    
+    // 页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+      renderEpisodes();
+    });
+  </script>
+</body>
+</html>

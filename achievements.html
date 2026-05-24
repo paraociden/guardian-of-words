@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成就 - 语林守护者</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <span>🦊</span>
+      <span>语林守护者</span>
+    </a>
+    <div class="navbar-tabs">
+      <a href="episodes.html" class="nav-tab" data-page="episodes">剧集</a>
+      <a href="world.html" class="nav-tab" data-page="world">世界</a>
+      <a href="characters.html" class="nav-tab" data-page="characters">角色</a>
+      <a href="achievements.html" class="nav-tab active" data-page="achievements">成就</a>
+    </div>
+    <div id="authContainer" class="navbar-auth"></div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="main-content" style="padding: 24px; max-width: 900px; margin: 0 auto;">
+    <div class="page-title">
+      <h1>成就</h1>
+    </div>
+    
+    <!-- 登录提示（未登录时显示） -->
+    <div id="loginPrompt" class="login-prompt" style="display: none;">
+      <p>登录后查看你的冒险进度</p>
+      <button class="hero-btn" onclick="showLoginModal()">立即登录</button>
+    </div>
+    
+    <!-- 成就内容 -->
+    <div id="achievementContent">
+      <!-- 模块1：语林地图 -->
+      <div class="achievement-section">
+        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">📍 语林地图</h3>
+        <div class="map-container">
+          <div class="map-node active" title="书库大厅">📚</div>
+          <div class="map-node active" title="颜色数字岛">🏝️</div>
+          <div class="map-node locked" title="待解锁">???</div>
+        </div>
+        <p style="text-align: center; font-size: 14px; color: #666;">第1岛颜色数字岛已点亮，其他岛屿待解锁</p>
+      </div>
+      
+      <!-- 模块2：徽章墙 -->
+      <div class="achievement-section">
+        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">🏆 徽章墙</h3>
+        <div class="badge-grid" id="badgesContainer"></div>
+      </div>
+      
+      <!-- 模块3：词语收藏册 -->
+      <div class="achievement-section">
+        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">📖 词语收藏册</h3>
+        <div class="word-grid" id="wordsContainer"></div>
+      </div>
+      
+      <!-- 模块4：Poppy变形收藏 -->
+      <div class="achievement-section">
+        <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px;">🔮 Poppy变形收藏</h3>
+        <div class="badge-grid" id="transformationsContainer"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 登录/注册弹窗 -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal">
+      <button class="modal-close" onclick="hideLoginModal()">×</button>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login" onclick="switchModalTab('login')">登录</button>
+        <button class="modal-tab" data-tab="register" onclick="switchModalTab('register')">注册</button>
+      </div>
+      
+      <!-- 登录表单 -->
+      <div id="loginForm" class="modal-content">
+        <div class="form-group">
+          <label class="form-label">手机号</label>
+          <input type="tel" id="loginPhone" class="form-input" placeholder="请输入手机号">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="请输入密码">
+        </div>
+        <p class="form-error" style="display: none;"></p>
+        <button class="submit-btn" onclick="handleLogin()">登录</button>
+        <p class="form-footer" onclick="switchModalTab('register')">还没有账号？立即注册 →</p>
+      </div>
+      
+      <!-- 注册表单 -->
+      <div id="registerForm" class="modal-content" style="display: none;">
+        <div class="form-notice">
+          我们仅收集您的手机号用于账号注册和进度保存，不会用于其他用途。
+        </div>
+        <div class="form-checkbox">
+          <input type="checkbox" id="agreeCheckbox" onchange="handleAgreeCheckbox(this.checked)">
+          <label for="agreeCheckbox">我已阅读并同意上述信息收集说明</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">手机号</label>
+          <input type="tel" id="registerPhone" class="form-input" placeholder="请输入手机号" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" id="registerPassword" class="form-input" placeholder="请输入密码（至少6位）" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">确认密码</label>
+          <input type="password" id="registerConfirmPassword" class="form-input" placeholder="请再次输入密码" disabled>
+        </div>
+        <p class="form-error" style="display: none;"></p>
+        <button id="registerSubmit" class="submit-btn" onclick="handleRegister()" disabled>注册</button>
+        <p class="form-footer" onclick="switchModalTab('login')">已有账号？立即登录 →</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // 渲染徽章
+    function renderBadges() {
+      const container = document.getElementById('badgesContainer');
+      if (!container || !window.YULIN_DATA) return;
+      
+      const badges = window.YULIN_DATA.achievements.badges;
+      badges.forEach(badge => {
+        const item = document.createElement('div');
+        item.className = 'badge-item';
+        item.innerHTML = `
+          <div class="badge-emoji">${badge.emoji}</div>
+          <div class="badge-info">
+            <h4>${badge.name}</h4>
+            <p>${badge.description}</p>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+    
+    // 渲染词语收藏
+    function renderWords() {
+      const container = document.getElementById('wordsContainer');
+      if (!container || !window.YULIN_DATA) return;
+      
+      const words = window.YULIN_DATA.achievements.words;
+      words.forEach(word => {
+        const item = document.createElement('div');
+        item.className = 'word-item';
+        item.innerHTML = `
+          <div class="word-header">
+            <span class="word-emoji">${word.emoji}</span>
+            <span class="word-text">${word.chinese} ${word.english}</span>
+          </div>
+          <p class="word-example">${word.example}</p>
+        `;
+        container.appendChild(item);
+      });
+    }
+    
+    // 渲染变形收藏
+    function renderTransformations() {
+      const container = document.getElementById('transformationsContainer');
+      if (!container || !window.YULIN_DATA) return;
+      
+      const transformations = window.YULIN_DATA.achievements.transformations;
+      transformations.forEach(trans => {
+        const item = document.createElement('div');
+        item.className = 'badge-item';
+        item.innerHTML = `
+          <div class="badge-emoji">${trans.emoji}</div>
+          <div class="badge-info">
+            <h4>${trans.name}</h4>
+            <p>${trans.episode}</p>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+    
+    // 初始化成就页
+    function initAchievements() {
+      const user = getCurrentUser();
+      const loginPrompt = document.getElementById('loginPrompt');
+      const achievementContent = document.getElementById('achievementContent');
+      
+      if (!user) {
+        // 未登录状态
+        loginPrompt.style.display = 'block';
+        achievementContent.classList.add('grayed-content');
+      }
+      
+      // 渲染数据
+      renderBadges();
+      renderWords();
+      renderTransformations();
+    }
+    
+    // 页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+      initAchievements();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>语林守护者 - 儿童AI互动分级阅读</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 首页特定样式 */
+    .hero-banner {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      padding: calc(100vh / 3 - 60px) 20px 60px;
+      background: url('/assets/images/hero-banner.jpg') center center / cover no-repeat;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%);
+      pointer-events: none;
+    }
+    
+    .hero-title {
+      font-size: 48px;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      letter-spacing: 4px;
+    }
+    
+    .hero-subtitle {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.8;
+      margin-bottom: 40px;
+      max-width: 600px;
+    }
+    
+    .hero-btn-main {
+      padding: 18px 48px;
+      background-color: #FF9800;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 4px 20px rgba(255, 152, 0, 0.4);
+    }
+    
+    .hero-btn-main:hover {
+      background-color: #F57C00;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 24px rgba(255, 152, 0, 0.5);
+    }
+    
+    /* 模块2：双栏布局 */
+    .section-world {
+      padding: 60px 20px;
+      background: #FFF8E1;
+    }
+    
+    .two-col-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: center;
+    }
+    
+    @media (max-width: 768px) {
+      .two-col-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+    
+    .world-image {
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      background: url('/assets/images/world-map.jpg') center center / cover no-repeat;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+    
+    .world-text-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    .world-text-card p {
+      font-size: 18px;
+      color: #333;
+      line-height: 1.8;
+      margin-bottom: 24px;
+    }
+    
+    .section-cta {
+      padding: 14px 32px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    
+    .section-cta:hover {
+      background-color: #45a049;
+      transform: translateY(-2px);
+    }
+    
+    /* 模块3：角色卡片 */
+    .section-characters {
+      padding: 60px 20px;
+      background: white;
+    }
+    
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 40px;
+      color: #333;
+    }
+    
+    .character-scroll {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 10px 0 20px;
+      margin-bottom: 30px;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    @media (min-width: 1024px) {
+      .character-scroll {
+        justify-content: center;
+        overflow-x: visible;
+        flex-wrap: wrap;
+      }
+    }
+    
+    .character-card {
+      flex: 0 0 180px;
+      background: #FFF8E1;
+      border-radius: 20px;
+      padding: 24px 16px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    
+    .character-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    
+    .character-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+    }
+    
+    .character-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    
+    .character-desc {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+    
+    .center-cta {
+      text-align: center;
+    }
+    
+    /* 模块4：成就区 */
+    .section-achievement {
+      padding: 60px 20px;
+      background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+    }
+    
+    .achievement-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      box-shadow: 0 4px 20px rgba(76, 175, 80, 0.3);
+    }
+    
+    .achievement-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 600px;
+      margin: 0 auto 20px;
+    }
+    
+    @media (max-width: 600px) {
+      .achievement-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    .achievement-item {
+      background: white;
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    
+    .achievement-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    .achievement-item.locked {
+      background: #E0E0E0;
+      cursor: default;
+    }
+    
+    .achievement-item.locked:hover {
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .achievement-item .emoji {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    
+    .achievement-item .text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .achievement-item.locked .text {
+      color: #9E9E9E;
+    }
+    
+    .achievement-hint {
+      text-align: center;
+      color: #666;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+    
+    /* 模块5：教育理念 */
+    .section-philosophy {
+      padding: 80px 20px;
+      background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%);
+      text-align: center;
+    }
+    
+    .philosophy-quote {
+      font-size: 28px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 24px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .philosophy-text {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.8;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <span>🦊</span>
+      <span>语林守护者</span>
+    </a>
+    <div class="navbar-tabs">
+      <a href="episodes.html" class="nav-tab" data-page="episodes">剧集</a>
+      <a href="world.html" class="nav-tab" data-page="world">世界</a>
+      <a href="characters.html" class="nav-tab" data-page="characters">角色</a>
+      <a href="achievements.html" class="nav-tab" data-page="achievements">成就</a>
+    </div>
+    <div id="authContainer" class="navbar-auth"></div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="main-content">
+    <!-- 模块1：Hero Banner（主视觉区） -->
+    <section class="hero-banner">
+      <h1 class="hero-title">欢迎来到语林</h1>
+      <p class="hero-subtitle">
+        一个由词汇组成的魔法世界<br>
+        词语正在被遗忘，世界需要你来守护！
+      </p>
+      <a href="episodes.html" class="hero-btn-main">开始冒险</a>
+    </section>
+
+    <!-- 模块2：了解语林世界 -->
+    <section class="section-world">
+      <div class="two-col-layout">
+        <div class="world-image"></div>
+        <div class="world-text-card">
+          <p style="font-size: 32px; margin-bottom: 16px;">🌲🏰🦊</p>
+          <p>从遥远荒野到缤纷岛屿，<br>了解语林世界的所有地方！</p>
+          <a href="world.html" class="section-cta">探索语林</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块3：主角介绍区 -->
+    <section class="section-characters">
+      <h2 class="section-title">认识你的伙伴</h2>
+      <div class="character-scroll" id="characterScroll"></div>
+      <div class="center-cta">
+        <a href="characters.html" class="section-cta">认识角色</a>
+      </div>
+    </section>
+
+    <!-- 模块4：我的成就 -->
+    <section class="section-achievement" id="achievementSection">
+      <div class="achievement-avatar">🦊</div>
+      <div class="achievement-grid" id="achievementGrid"></div>
+      <p class="achievement-hint" id="achievementHint"></p>
+      <div class="center-cta" id="achievementBtnContainer"></div>
+    </section>
+
+    <!-- 模块5：教育理念区 -->
+    <section class="section-philosophy">
+      <p class="philosophy-quote">「理解词语，才能真正使用魔法」</p>
+      <p class="philosophy-text">
+        在语林世界，每一个词语都蕴含着独特的魔法力量。<br>
+        我们相信，当孩子真正理解一个词的含义时，<br>
+        他们就能用这个词创造属于自己的故事。
+      </p>
+    </section>
+  </main>
+
+  <!-- 登录/注册弹窗 -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal">
+      <button class="modal-close" onclick="hideLoginModal()">×</button>
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="login" onclick="switchModalTab('login')">登录</button>
+        <button class="modal-tab" data-tab="register" onclick="switchModalTab('register')">注册</button>
+      </div>
+      
+      <!-- 登录表单 -->
+      <div id="loginForm" class="modal-content">
+        <div class="form-group">
+          <label class="form-label">手机号</label>
+          <input type="tel" id="loginPhone" class="form-input" placeholder="请输入手机号">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="请输入密码">
+        </div>
+        <p class="form-error" style="display: none;"></p>
+        <button class="submit-btn" onclick="handleLogin()">登录</button>
+        <p class="form-footer" onclick="switchModalTab('register')">还没有账号？立即注册 →</p>
+      </div>
+      
+      <!-- 注册表单 -->
+      <div id="registerForm" class="modal-content" style="display: none;">
+        <div class="form-notice">
+          我们仅收集您的手机号用于账号注册和进度保存，不会用于其他用途。
+        </div>
+        <div class="form-checkbox">
+          <input type="checkbox" id="agreeCheckbox" onchange="handleAgreeCheckbox(this.checked)">
+          <label for="agreeCheckbox">我已阅读并同意上述信息收集说明</label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">手机号</label>
+          <input type="tel" id="registerPhone" class="form-input" placeholder="请输入手机号" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" id="registerPassword" class="form-input" placeholder="请输入密码（至少6位）" disabled>
+        </div>
+        <div class="form-group">
+          <label class="form-label">确认密码</label>
+          <input type="password" id="registerConfirmPassword" class="form-input" placeholder="请再次输入密码" disabled>
+        </div>
+        <p class="form-error" style="display: none;"></p>
+        <button id="registerSubmit" class="submit-btn" onclick="handleRegister()" disabled>注册</button>
+        <p class="form-footer" onclick="switchModalTab('login')">已有账号？立即登录 →</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // 渲染角色卡片
+    function renderCharacterCards() {
+      const container = document.getElementById('characterScroll');
+      if (!container || !window.YULIN_DATA) return;
+      
+      // 角色颜色映射
+      const colors = {
+        'kiki': 'linear-gradient(135deg, #FF9800 0%, #FFB74D 100%)',
+        'poppy': 'linear-gradient(135deg, #9C27B0 0%, #BA68C8 100%)',
+        'tuck': 'linear-gradient(135deg, #795548 0%, #A1887F 100%)',
+        'old-goat': 'linear-gradient(135deg, #4CAF50 0%, #81C784 100%)',
+        'compass-grandma': 'linear-gradient(135deg, #2196F3 0%, #64B5F6 100%)',
+        'grandpa-fox': 'linear-gradient(135deg, #FF5722 0%, #FF8A65 100%)'
+      };
+      
+      // 角色简介映射
+      const descriptions = {
+        '琪琪（Kiki）': '主角，善良冲动',
+        '泡泡（Poppy）': '变形萌宠',
+        '塔克（Tuck）': '学霸竞争者',
+        '记词人老山羊': '引导琪琪理解词汇',
+        '罗盘奶奶': '导师，指引方向',
+        '狐狸爷爷（Grandpa Fox）': '记词人首领'
+      };
+      
+      window.YULIN_DATA.characters.forEach(char => {
+        const card = document.createElement('div');
+        card.className = 'character-card';
+        card.onclick = () => window.location.href = 'characters.html';
+        
+        const displayName = char.chineseName ? `${char.chineseName}（${char.name}）` : char.name;
+        
+        // 特殊角色处理：使用图片头像，名字前加emoji
+        let avatarContent = '';
+        let nameContent = displayName;
+        
+        if (char.id === 'kiki') {
+          // 琪琪使用图片头像
+          avatarContent = `<img src="/assets/images/kiki-avatar.png" alt="琪琪" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+          nameContent = `🦊 ${displayName}`;
+        } else if (char.id === 'poppy') {
+          // 泡泡使用图片头像
+          avatarContent = `<img src="/assets/images/poppy-avatar.png" alt="泡泡" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+          nameContent = `🔮 ${displayName}`;
+        } else if (char.id === 'tuck') {
+          // 塔克使用图片头像
+          avatarContent = `<img src="/assets/images/tuck-avatar.png" alt="塔克" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+          nameContent = `🦔 ${displayName}`;
+        } else if (char.id === 'old-goat') {
+          // 记词人老山羊使用图片头像
+          avatarContent = `<img src="/assets/images/old-goat-avatar.png" alt="记词人老山羊" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+          nameContent = `🐐 ${displayName}`;
+        } else if (char.id === 'compass-grandma') {
+          // 罗盘奶奶使用图片头像
+          avatarContent = `<img src="/assets/images/compass-grandma-avatar.png" alt="罗盘奶奶" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+          nameContent = `🧭 ${displayName}`;
+        } else if (char.id === 'grandpa-fox') {
+          // 狐狸爷爷使用图片头像
+          avatarContent = `<img src="/assets/images/fox-grandpa.png" alt="狐狸爷爷" class="w-full h-full object-cover rounded-full" style="background: #FFF8E1;">`;
+          nameContent = `👴 ${displayName}`;
+        } else {
+          avatarContent = char.emoji;
+        }
+        
+        card.innerHTML = `
+          <div class="character-avatar" style="background: ${colors[char.id] || '#4CAF50'}">
+            ${avatarContent}
+          </div>
+          <div class="character-name">${nameContent}</div>
+          <div class="character-desc">${descriptions[displayName] || char.summary}</div>
+        `;
+        
+        container.appendChild(card);
+      });
+    }
+    
+    // 渲染成就区
+    function renderAchievementSection() {
+      const user = getCurrentUser();
+      const grid = document.getElementById('achievementGrid');
+      const hint = document.getElementById('achievementHint');
+      const btnContainer = document.getElementById('achievementBtnContainer');
+      
+      const items = [
+        { emoji: '🗺️', text: '语林地图' },
+        { emoji: '🏆', text: '徽章墙' },
+        { emoji: '📚', text: '词语收藏册' },
+        { emoji: '💧', text: 'Poppy变形收藏' }
+      ];
+      
+      grid.innerHTML = items.map(item => {
+        if (user) {
+          return `<div class="achievement-item" onclick="window.location.href='achievements.html'">
+            <div class="emoji">${item.emoji}</div>
+            <div class="text">${item.text}</div>
+          </div>`;
+        } else {
+          return `<div class="achievement-item locked">
+            <div class="emoji">${item.emoji}</div>
+            <div class="text">${item.text}</div>
+          </div>`;
+        }
+      }).join('');
+      
+      if (user) {
+        hint.textContent = '点击任意卡片查看详情';
+        btnContainer.innerHTML = '<a href="achievements.html" class="section-cta">查看成就</a>';
+      } else {
+        hint.textContent = '登录后解锁你的冒险进度';
+        btnContainer.innerHTML = '<button class="section-cta" onclick="showLoginModal()">登录</button>';
+      }
+    }
+    
+    // 页面加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+      renderCharacterCards();
+      renderAchievementSection();
+    });
+  </script>
+</body>
+</html>
